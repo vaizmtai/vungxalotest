@@ -1,0 +1,1 @@
+module.exports = require("./crud")(require("../models/Product"), { read: ["admin", "staff", "accountant", "warehouse"], write: ["admin", "warehouse"], search: ["title", "code", "author"], populate: "category", strip: { staff: "-cost" } });

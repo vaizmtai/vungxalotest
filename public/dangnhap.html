@@ -1,0 +1,44 @@
+<!DOCTYPE html><html lang="vi"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Đăng nhập - Vùng Xa Lộ BookStore</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"><link rel="stylesheet" href="css/auth.css"></head><body>
+<div class="lp">
+<section class="L"><img class="bg" data-photo="login" alt=""><span class="blob b1"></span><span class="blob b2"></span>
+<div class="lc"><a class="brand" href="trangchu.html"><img src="img/logo.png" alt="" onerror="this.remove()">Vùng Xa Lộ</a>
+<h1>Mua sắm thông minh,<br>quản lý dễ dàng</h1><p>Một tài khoản cho mọi nhu cầu: khách hàng đặt mua và theo dõi đơn, nhân viên bán hàng, kế toán và kho vận hành trên cùng một hệ thống.</p>
+<ul><li><i class="fas fa-truck-fast"></i> Miễn phí giao hàng cho đơn từ 150.000đ</li><li><i class="fas fa-shield-halved"></i> 100% sản phẩm chính hãng</li><li><i class="fas fa-file-invoice"></i> Hóa đơn điện tử rõ ràng cho cả hai bên</li></ul></div></section>
+<section class="R"><div class="card">
+<div class="tabs"><button class="on" id="t1" type="button">Đăng nhập</button><button id="t2" type="button">Đăng ký</button></div>
+<form id="f1"><h2>Chào mừng trở lại 👋</h2><p class="sub">Đăng nhập để tiếp tục mua sắm hoặc làm việc</p>
+<div class="in"><i class="fas fa-envelope"></i><input name="email" type="email" placeholder="Email" required autocomplete="username"></div>
+<div class="in"><i class="fas fa-lock"></i><input name="password" type="password" placeholder="Mật khẩu" required minlength="6" autocomplete="current-password"><i class="fas fa-eye eye"></i></div>
+<a class="lnk" id="fg" href="#">Quên mật khẩu?</a>
+<div class="err" id="e1"></div><button class="sbm">Đăng nhập</button></form>
+<form id="f2" hidden><h2>Tạo tài khoản khách hàng</h2><p class="sub">Chỉ mất vài giây để bắt đầu mua sắm</p>
+<div class="in"><i class="fas fa-user"></i><input name="name" placeholder="Họ và tên" required></div>
+<div class="in"><i class="fas fa-envelope"></i><input name="email" type="email" placeholder="Email" required></div>
+<div class="in"><i class="fas fa-phone"></i><input name="phone" placeholder="Số điện thoại" pattern="0[0-9]{9}" title="10 số, bắt đầu bằng 0"></div>
+<div class="in"><i class="fas fa-lock"></i><input name="password" type="password" placeholder="Mật khẩu (từ 6 ký tự)" required minlength="6"><i class="fas fa-eye eye"></i></div>
+<div class="err" id="e2"></div><button class="sbm">Đăng ký</button></form>
+<form id="f3" hidden><h2>Quên mật khẩu? 🔑</h2><p class="sub">Nhập email đã đăng ký, chúng tôi sẽ gửi liên kết để bạn đặt mật khẩu mới.</p>
+<div class="in"><i class="fas fa-envelope"></i><input name="email" type="email" placeholder="Email đã đăng ký" required autocomplete="username"></div>
+<div class="err" id="e3"></div><div class="ok" id="ok3"></div><a class="dev" id="dev" hidden>Liên kết dùng để demo (chỉ hiện khi bật DEV_SHOW_RESET_LINK)</a>
+<button class="sbm" id="sb3">Gửi liên kết đặt lại</button><button class="sbm ghost" id="bk" type="button">Quay lại đăng nhập</button></form>
+<a class="back" href="trangchu.html"><i class="fas fa-arrow-left"></i> Về cửa hàng</a>
+</div></section></div>
+<script src="js/photos.js"></script>
+<script>
+const show=v=>{f1.hidden=v!="l";f2.hidden=v!="r";f3.hidden=v!="f";t1.classList.toggle("on",v=="l");t2.classList.toggle("on",v=="r");document.querySelector(".tabs").hidden=v=="f"};
+t1.onclick=()=>show("l");t2.onclick=()=>show("r");bk.onclick=()=>show("l");
+fg.onclick=e=>{e.preventDefault();f3.email.value=f1.email.value;e3.textContent="";ok3.textContent="";show("f")};
+document.querySelectorAll(".eye").forEach(b=>b.onclick=()=>{const i=b.previousElementSibling;i.type=i.type=="password"?"text":"password";b.classList.toggle("fa-eye");b.classList.toggle("fa-eye-slash")});
+function go(p,f,er){f.onsubmit=async e=>{e.preventDefault();er.textContent="";const b=f.querySelector(".sbm"),t=b.textContent;b.disabled=true;b.textContent="Đang xử lý...";
+try{const r=await fetch("/api/auth/"+p,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(Object.fromEntries(new FormData(f)))});const d=await r.json();if(!r.ok)throw Error(d.message);
+localStorage.setItem("token",d.token);localStorage.setItem("user",JSON.stringify(d.user));
+location=new URLSearchParams(location.search).get("next")||({customer:"trangchu.html",staff:"taodonhang.html",warehouse:"kho.html",accountant:"baocao.html",admin:"baocao.html"}[d.user.role]||"trangchu.html")}
+catch(x){er.textContent=x.message||"Không kết nối được máy chủ";b.disabled=false;b.textContent=t}}}
+go("login",f1,e1);go("register",f2,e2);
+f3.onsubmit=async e=>{e.preventDefault();e3.textContent="";ok3.textContent="";dev.hidden=true;const t=sb3.textContent;sb3.disabled=true;sb3.textContent="Đang gửi...";
+try{const r=await fetch("/api/auth/forgot",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email:f3.email.value})});const d=await r.json();if(!r.ok)throw Error(d.message);
+ok3.textContent=d.message;if(d.devLink){dev.href=d.devLink;dev.hidden=false}
+let n=30;sb3.textContent="Gửi lại sau "+n+"s";const iv=setInterval(()=>{n--;if(n<=0){clearInterval(iv);sb3.disabled=false;sb3.textContent="Gửi lại liên kết"}else sb3.textContent="Gửi lại sau "+n+"s"},1000)}
+catch(x){e3.textContent=x.message||"Không kết nối được máy chủ";sb3.disabled=false;sb3.textContent=t}};
+</script></body></html>

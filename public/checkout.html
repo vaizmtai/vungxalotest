@@ -1,0 +1,21 @@
+<!DOCTYPE html><html lang="vi"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Vùng Xa Lộ BookStore</title><link rel="stylesheet" href="css/system-common.css"><link rel="stylesheet" href="css/shop.css"><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"></head><body><div class="wrap"><div id="app"></div></div><script src="js/app.js"></script><script src="js/shop.js"></script><script>
+shopInit();
+(() => {
+  const u = U(); if (!u || u.role != "customer") { alert("Vui lòng đăng nhập tài khoản khách hàng để thanh toán"); location = "dangnhap.html?next=checkout.html"; return; }
+  const c = cart(); if (!c.length) { app.innerHTML = `<p class="emp">Giỏ hàng trống. <a href="trangchu.html">Tiếp tục mua sắm</a></p>`; return; }
+  const sub = c.reduce((a, i) => a + i.qty * i.price, 0), fee = sub < 150000 ? 20000 : 0;
+  app.innerHTML = `<div class="co"><form class="box" id="f"><h2>Thông tin giao hàng</h2><label>Họ tên *</label><input name="name" required value="${u.name}"><label>Số điện thoại *</label><input name="phone" required pattern="0[0-9]{9}" title="10 số, bắt đầu bằng 0">
+  <label>Địa chỉ nhận hàng *</label><input name="address" required><label>Ghi chú</label><textarea name="note" rows="2"></textarea>
+  <h3>Thanh toán</h3><p><label><input type="radio" name="pm" value="cod" checked> Thanh toán khi nhận hàng (COD)</label></p><p><label><input type="radio" name="pm" value="bank"> Chuyển khoản: STK 0123456789 – NH Vùng Xa Lộ, nội dung: số điện thoại</label></p>
+  <button class="go" style="width:100%">Đặt hàng</button></form>
+  <div class="box"><h2>Đơn hàng</h2>${c.map(i => `<div class="ci"><span>${i.title} ×${i.qty}</span><b>${money(i.qty * i.price)}</b></div>`).join("")}<p>Tạm tính: <b>${money(sub)}</b></p><p>Phí vận chuyển: <b>${fee ? money(fee) : "Miễn phí"}</b></p><h2 style="color:#dc2626">Tổng: ${money(sub + fee)}</h2></div></div>`;
+  f.onsubmit = async e => {
+    e.preventDefault(); const d = Object.fromEntries(new FormData(f));
+    try {
+      const o = await api("shop/orders", { method: "POST", body: { items: c.map(i => ({ product: i.id, qty: i.qty })), payMethod: d.pm, ship: { name: d.name, phone: d.phone, address: d.address, note: d.note } } });
+      localStorage.removeItem(CK); location = "hoadon-ct.html?id=" + o._id;
+    } catch (x) { alert(x.message); }
+  };
+})();
+
+</script></body></html>

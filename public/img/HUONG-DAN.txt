@@ -1,0 +1,18 @@
+ẢNH CỦA WEB
+Banner, ô quảng cáo, trang đăng nhập đang dùng ẢNH CHỤP THẬT miễn phí từ Pexels và Unsplash (cần có mạng internet khi xem web).
+Danh sách và nguồn nằm trong public/js/photos.js (đổi ảnh bằng cách đổi ID, đổi vị trí cắt bằng "pos").
+
+Thứ tự ưu tiên mỗi chỗ đặt ảnh:
+  1) Ảnh bạn tự đặt vào thư mục này (đúng tên, trùng tên sẽ được ưu tiên)
+  2) Ảnh thật trên mạng trong photos.js
+  3) Ảnh minh họa dự phòng trong thư mục minhhoa/ (khi mất mạng hoặc ảnh trên mạng bị gỡ)
+
+Tên file bạn có thể tự đặt để dùng ảnh của riêng mình:
+  logo.png              -> logo cửa hàng
+  banner1.jpg ... 3.jpg -> ảnh nền 3 slide trang chủ (tỉ lệ khoảng 2:1, ví dụ 1600x770)
+  promo1.jpg, promo2.jpg-> 2 ô quảng cáo bên phải banner (tỉ lệ khoảng 2:1)
+  login.jpg             -> ảnh bên trái trang đăng nhập (ảnh dọc, ví dụ 860x1400)
+  B001.jpg ... B024.jpg -> ảnh bìa sách, tên file = MÃ SÁCH (cột "Mã" ở trang Danh mục sách)
+Sách mới thêm: đặt ảnh tên <mã sách>.jpg, hoặc dán link ảnh vào ô "Link ảnh bìa".
+
+Nguồn ảnh: cottonbro studio (Pexels), Jana Belonina và Austin (Unsplash). Giấy phép cho phép dùng miễn phí, kể cả thương mại.

@@ -1,0 +1,15 @@
+<!DOCTYPE html><html lang="vi"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Vùng Xa Lộ BookStore</title><link rel="stylesheet" href="css/system-common.css"><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"></head><body><script src="js/app.js"></script><script src="js/extra.js"></script><script>
+const ST = { pending: "Chờ xác nhận", confirmed: "Đã xác nhận", shipping: "Đang giao", completed: "Hoàn tất", cancelled: "Đã hủy" }, NX = { pending: "Xác nhận", confirmed: "Giao hàng", shipping: "Hoàn tất" };
+const call = async u => { try { await api(u, { method: "PATCH" }); location.reload(); } catch (e) { alert(e.message); } };
+window.nx = id => call("invoices/" + id + "/next"); window.thu = id => call("invoices/" + id + "/paid");
+window.huy = id => confirm("Hủy đơn? Tồn kho sẽ được hoàn lại") && call("invoices/" + id + "/cancel");
+crud({ page: "hoadon.html", title: "Quản lý hóa đơn & đơn hàng", ep: "invoices", write: [], cols: [
+  ["Mã", r => `<a href="hoadon-ct.html?id=${r._id}">${r.code || "Xem"}</a>`], ["Ngày", r => new Date(r.createdAt).toLocaleString("vi-VN")],
+  ["Nguồn", r => r.source == "online" ? "Online" : "POS"], ["Khách", r => (r.ship && r.ship.name) || (r.customer ? r.customer.name : "Khách lẻ")],
+  ["Tổng", r => money(r.total)], ["Còn nợ", r => money(r.debt)], ["Trạng thái", r => ST[r.status]],
+  ["Thao tác", r => { const R = U().role, a = ["admin", "staff"].includes(R); let h = "";
+    if (a && r.source == "online" && NX[r.status]) h += `<button class="btn-orange" onclick="nx('${r._id}')">${NX[r.status]}</button> `;
+    if (a && r.status != "cancelled" && !(r.source == "online" && r.status == "completed")) h += `<button onclick="huy('${r._id}')">Hủy</button> `;
+    if (["admin", "accountant"].includes(R) && r.status != "cancelled" && r.debt > 0 && r.source == "online") h += `<button onclick="thu('${r._id}')">Đã thu tiền</button>`; return h; }]] });
+
+</script></body></html>

@@ -1,0 +1,17 @@
+<!DOCTYPE html><html lang="vi"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Vùng Xa Lộ BookStore</title><link rel="stylesheet" href="css/system-common.css"><link rel="stylesheet" href="css/shop.css"><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"></head><body><div class="wrap" style="max-width:820px"><div id="app"></div></div><script src="js/app.js"></script><script src="js/shop.js"></script><script>
+shopInit();
+(async () => {
+  const u = U(); if (!u) { location = "dangnhap.html"; return; }
+  const id = new URLSearchParams(location.search).get("id"); let o;
+  try { o = await api((u.role == "customer" ? "shop/orders/" : "invoices/") + id); } catch (e) { app.innerHTML = `<p class="emp">${e.message}</p>`; return; }
+  const b = o.ship && o.ship.name ? o.ship : { name: o.customer ? o.customer.name : "Khách lẻ", phone: o.customer ? o.customer.phone : "", address: o.customer ? o.customer.address : "" };
+  const back = u.role == "customer" ? "donhang.html" : "hoadon.html";
+  app.innerHTML = `<div class="box" style="margin-top:24px"><h1 style="text-align:center;margin:0">HÓA ĐƠN BÁN HÀNG</h1><p style="text-align:center">Số: <b>${o.code}</b> · ${new Date(o.createdAt).toLocaleString("vi-VN")} · <span class="bg ${o.status}">${ST[o.status]}</span></p>
+  <div class="co" style="grid-template-columns:1fr 1fr"><div><b>BÊN BÁN</b><br>Nhà Sách Vùng Xa Lộ<br>Số 1 Đường Vùng Xa Lộ, TP.HCM<br>Hotline: 1900 8686</div><div><b>BÊN MUA</b><br>${b.name || ""}<br>${b.phone || ""}<br>${b.address || ""}</div></div>
+  <table style="margin-top:16px"><thead><tr><th>Sách</th><th class="tr">SL</th><th class="tr">Đơn giá</th><th class="tr">Thành tiền</th></tr></thead><tbody>${o.items.map(i => `<tr><td>${i.title}</td><td class="tr">${i.qty}</td><td class="tr">${money(i.price)}</td><td class="tr">${money(i.qty * i.price)}</td></tr>`).join("")}</tbody></table>
+  <p class="tr">Tạm tính: ${money(o.subtotal ?? o.total)}<br>Phí vận chuyển: ${o.shipFee ? money(o.shipFee) : "Miễn phí"}<br><b style="font-size:20px">Tổng cộng: ${money(o.total)}</b><br>Đã thanh toán: ${money(o.paid)} · Còn lại: ${money(o.debt)}</p>
+  <p>Hình thức: ${{ cash: "Tiền mặt tại quầy", cod: "Thanh toán khi nhận hàng", bank: "Chuyển khoản" }[o.payMethod] || ""}${o.ship && o.ship.note ? " · Ghi chú: " + o.ship.note : ""}</p>
+  <p class="noprint"><button class="go" onclick="print()">In hóa đơn</button> <a href="${back}"><button class="bt">Quay lại</button></a></p></div>`;
+})();
+
+</script></body></html>

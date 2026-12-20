@@ -1,0 +1,14 @@
+<!DOCTYPE html><html lang="vi"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Vùng Xa Lộ BookStore</title><link rel="stylesheet" href="css/system-common.css"><link rel="stylesheet" href="css/shop.css"><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"></head><body><div class="wrap"><div id="app"></div></div><script src="js/app.js"></script><script src="js/shop.js"></script><script>
+shopInit();
+let O = [];
+window.huy = async id => { if (confirm("Hủy đơn hàng này?")) try { await api("shop/orders/" + id + "/cancel", { method: "PATCH" }); location.reload(); } catch (e) { alert(e.message); } };
+window.again = k => { const c = cart(); for (const i of O[k].items) { const x = c.find(y => y.id == i.product); x ? x.qty += i.qty : c.push({ id: i.product, title: i.title, price: i.price, qty: i.qty, stock: 99 }); } setCart(c); openCart(); };
+(async () => {
+  const u = U(); if (!u || u.role != "customer") { location = "dangnhap.html?next=donhang.html"; return; }
+  O = await api("shop/orders");
+  app.innerHTML = `<div class="st"><h2>Đơn hàng của tôi</h2></div>` + (O.map((x, k) => `<div class="box"><div style="display:flex;justify-content:space-between"><b>${x.code}</b><span class="bg ${x.status}">${ST[x.status]}</span></div>
+  <small>${new Date(x.createdAt).toLocaleString("vi-VN")}</small><p>${x.items.map(i => i.title + " ×" + i.qty).join(", ")}</p><b>Tổng: ${money(x.total)}</b> · ${x.paid >= x.total ? "Đã thanh toán" : "Chưa thanh toán"}
+  <p><a href="hoadon-ct.html?id=${x._id}"><button class="bt">Xem hóa đơn</button></a> ${x.status == "pending" ? `<button class="bt" onclick="huy('${x._id}')">Hủy đơn</button>` : ""} <button class="bt" onclick="again(${k})">Mua lại</button></p></div>`).join("") || `<p class="emp">Bạn chưa có đơn hàng nào. <a href="trangchu.html">Mua sắm ngay</a></p>`);
+})();
+
+</script></body></html>

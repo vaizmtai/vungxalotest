@@ -1,0 +1,31 @@
+<!DOCTYPE html><html lang="vi"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><title>Đặt lại mật khẩu - Vùng Xa Lộ BookStore</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"><link rel="stylesheet" href="css/auth.css"></head><body>
+<div class="lp">
+<section class="L"><img class="bg" data-photo="login" alt=""><span class="blob b1"></span><span class="blob b2"></span>
+<div class="lc"><a class="brand" href="trangchu.html"><img src="img/logo.png" alt="" onerror="this.remove()">Vùng Xa Lộ</a>
+<h1>Đặt lại mật khẩu<br>chỉ trong vài giây</h1><p>Chọn một mật khẩu mới đủ mạnh. Sau khi đổi, các phiên đăng nhập cũ sẽ bị đăng xuất để bảo vệ tài khoản của bạn.</p>
+<ul><li><i class="fas fa-clock"></i> Liên kết có hiệu lực 15 phút</li><li><i class="fas fa-link"></i> Mỗi liên kết chỉ dùng được một lần</li><li><i class="fas fa-shield-halved"></i> Mật khẩu được mã hóa khi lưu trữ</li></ul></div></section>
+<section class="R"><div class="card">
+<form id="f"><h2>Tạo mật khẩu mới 🔒</h2><p class="sub">Nhập mật khẩu mới cho tài khoản của bạn</p>
+<div class="in"><i class="fas fa-lock"></i><input name="p1" type="password" placeholder="Mật khẩu mới" required minlength="6" maxlength="100" autocomplete="new-password"><i class="fas fa-eye eye"></i></div>
+<div class="in"><i class="fas fa-lock"></i><input name="p2" type="password" placeholder="Nhập lại mật khẩu mới" required minlength="6" maxlength="100" autocomplete="new-password"><i class="fas fa-eye eye"></i></div>
+<div class="hint">Tối thiểu 6 ký tự.</div>
+<div class="err" id="er"></div><div class="ok" id="ok"></div>
+<button class="sbm" id="sb">Đổi mật khẩu</button></form>
+<a class="back" id="again" href="dangnhap.html" hidden>Yêu cầu liên kết mới</a>
+<a class="back" href="dangnhap.html"><i class="fas fa-arrow-left"></i> Về trang đăng nhập</a>
+</div></section></div>
+<script src="js/photos.js"></script>
+<script>
+const token=new URLSearchParams(location.search).get("token")||"";
+if(!/^[a-f0-9]{64}$/.test(token)){f.querySelectorAll("input,button").forEach(x=>x.disabled=true);er.textContent="Liên kết không hợp lệ hoặc đã hết hạn. Vui lòng yêu cầu liên kết mới ở trang đăng nhập (mục Quên mật khẩu).";again.hidden=false}
+history.replaceState(null,"","datlaimatkhau.html");
+document.querySelectorAll(".eye").forEach(b=>b.onclick=()=>{const i=b.previousElementSibling;i.type=i.type=="password"?"text":"password";b.classList.toggle("fa-eye");b.classList.toggle("fa-eye-slash")});
+f.onsubmit=async e=>{e.preventDefault();er.textContent="";ok.textContent="";
+if(f.p1.value!==f.p2.value)return er.textContent="Hai mật khẩu không khớp";
+if(f.p1.value.length<6)return er.textContent="Mật khẩu phải từ 6 ký tự";
+sb.disabled=true;sb.textContent="Đang xử lý...";
+try{const r=await fetch("/api/auth/reset",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({token,password:f.p1.value})});const d=await r.json();if(!r.ok)throw Error(d.message);
+ok.textContent=d.message+" Đang chuyển về trang đăng nhập...";f.querySelectorAll("input").forEach(x=>x.disabled=true);setTimeout(()=>location="dangnhap.html",2500)}
+catch(x){er.textContent=x.message||"Không kết nối được máy chủ";again.hidden=false;sb.disabled=false;sb.textContent="Đổi mật khẩu"}};
+</script></body></html>

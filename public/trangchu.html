@@ -1,0 +1,44 @@
+<!DOCTYPE html><html lang="vi"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Vùng Xa Lộ BookStore</title><link rel="stylesheet" href="css/system-common.css"><link rel="stylesheet" href="css/shop.css"><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"></head><body><div class="wrap"><div class="hb"><div class="hero" id="hero"></div><div class="side"><a class="pm p1" href="#allh"><img data-photo="promo1" alt="Sách bán chạy"><span class="chip">🔥 HOT</span><div><b>Sách bán chạy</b><small>Xem ngay →</small></div></a><a class="pm p2" href="#allh"><img data-photo="promo2" alt="Sách mới về"><span class="chip c2">✨ MỚI</span><div><b>Mới về tuần này</b><small>Khám phá →</small></div></a></div></div>
+<div class="ft"><div><i class="fas fa-truck-fast"></i><span><b>Miễn phí vận chuyển</b><small>Đơn từ 150.000đ</small></span></div><div><i class="fas fa-shield-halved"></i><span><b>100% chính hãng</b><small>Nhập trực tiếp từ NXB</small></span></div><div><i class="fas fa-rotate-left"></i><span><b>Đổi trả 7 ngày</b><small>Nếu lỗi do nhà sách</small></span></div><div><i class="fas fa-headset"></i><span><b>Hỗ trợ 1900 8686</b><small>8h - 21h mỗi ngày</small></span></div></div>
+<div class="rv"><div class="st"><h2>Danh mục nổi bật</h2></div><div class="ct" id="ctiles"></div></div>
+<div id="secs"><div class="rv"><div class="st"><h2>🔥 Bán chạy nhất</h2></div><div id="hot"></div></div><div class="rv"><div class="st"><h2>✨ Mới về</h2></div><div id="nw"></div></div></div>
+<div class="st" id="allh"><h2>Tất cả sản phẩm</h2><select id="srt"><option value="new">Mới nhất</option><option value="sold">Bán chạy</option><option value="low">Giá thấp → cao</option><option value="high">Giá cao → thấp</option></select></div>
+<div class="chips" id="chips" style="margin-bottom:16px"></div><div class="pg" id="all"></div><p class="emp" id="none" hidden>Không tìm thấy sản phẩm phù hợp</p><button class="more" id="more">Xem thêm</button>
+<div class="rv"><div class="st"><h2>💬 Khách hàng nói gì</h2></div><div class="tm">
+<div><span class="s">★★★★★</span><p>Giao hàng nhanh, đóng gói cẩn thận, sách đúng bản chính hãng. Sẽ ủng hộ dài dài!</p><b>Minh Anh</b><small>Sinh viên</small></div>
+<div><span class="s">★★★★★</span><p>Đặt đơn dễ, có hóa đơn rõ ràng để đối chiếu. Nhân viên xác nhận đơn rất nhanh.</p><b>Quốc Bảo</b><small>Nhân viên văn phòng</small></div>
+<div><span class="s">★★★★☆</span><p>Nhiều đầu sách để chọn, giá hợp lý, thường xuyên có chương trình giảm giá.</p><b>Thu Hà</b><small>Giáo viên</small></div></div></div></div>
+<button class="top" id="btt" title="Lên đầu trang"><i class="fas fa-arrow-up"></i></button><script src="js/app.js"></script><script src="js/photos.js"></script><script src="js/shop.js"></script><script>
+shopInit();
+document.body.insertAdjacentHTML("afterbegin", `<div class="ann"><div class="mq">🚚 Miễn phí vận chuyển đơn từ 150.000đ &nbsp;•&nbsp; 🎁 Siêu hội sách tháng 11 giảm đến 35% &nbsp;•&nbsp; ✅ 100% sản phẩm chính hãng &nbsp;•&nbsp; 🔄 Đổi trả trong 7 ngày &nbsp;•&nbsp; ☎ Hotline 1900 8686</div></div>`);
+const slides = [["Siêu hội sách tháng 11", "Giảm đến 35% – hàng ngàn đầu sách đang chờ bạn", "Săn sale ngay", "Ưu đãi tháng 11"], ["Miễn phí vận chuyển", "Cho mọi đơn hàng từ 150.000đ trên toàn quốc", "Mua ngay", "Giao nhanh toàn quốc"], ["Sách mới về", "Cập nhật liên tục những đầu sách mới nhất, chính hãng", "Khám phá", "Hàng mới mỗi tuần"]];
+hero.innerHTML = `<span class="shp" style="width:170px;height:170px;top:-50px;left:32%"></span><span class="shp" style="width:90px;height:90px;bottom:70px;right:14%;animation-delay:1s"></span>` +
+  slides.map((s, i) => `<div class="sl ${i ? "" : "on"}"><img class="bi" data-photo="banner${i + 1}" alt=""><div class="stx"><span class="pill">${s[3]}</span><h1>${s[0]}</h1><p>${s[1]}</p><a class="cta" href="#allh">${s[2]}</a></div><div class="bks"></div></div>`).join("") +
+  `<div class="dots">${slides.map((_, i) => `<i class="${i ? "" : "on"}" onclick="go(${i})"></i>`).join("")}</div>`;
+photoInit();
+let cur = 0; const go = i => { cur = i; hero.querySelectorAll(".sl,.dots i").forEach((e, k) => e.classList.toggle("on", k % 3 == i)); };
+setInterval(() => go((cur + 1) % 3), 4500);
+const fillHero = (h, n) => { const sets = [h.slice(0, 3), h.slice(3, 6), n.slice(0, 3)]; document.querySelectorAll(".bks").forEach((e, i) => e.innerHTML = (sets[i] || []).map(p => `<div class="bk" onclick="openP('${p._id}')">${cover(p)}</div>`).join("")); };
+const kw = new URLSearchParams(location.search).get("q") || "", st = { category: "", sort: "new", page: 1 }, E = ["🧠", "🌙", "🧸", "💼", "🔬", "🌍"];
+const grid = a => `<div class="pg">${a.map(card).join("")}</div>`;
+const get = async x => { const r = await api("shop/products?" + new URLSearchParams({ q: kw, limit: 12, ...x })); reg(r.items); return r; };
+async function load(reset) {
+  const r = await get(st); if (reset) all.innerHTML = "";
+  all.insertAdjacentHTML("beforeend", r.items.map((p, k) => card(p, k)).join(""));
+  none.hidden = all.children.length > 0; more.hidden = all.children.length >= r.total;
+}
+const pick = id => { chips.querySelector(`[data-c="${id}"]`).click(); allh.scrollIntoView({ behavior: "smooth" }); };
+const io = new IntersectionObserver(es => es.forEach(e => e.isIntersecting && e.target.classList.add("in")), { threshold: .08 });
+document.querySelectorAll(".rv").forEach(e => io.observe(e));
+btt.onclick = () => scrollTo({ top: 0, behavior: "smooth" }); addEventListener("scroll", () => btt.classList.toggle("on", scrollY > 500));
+(async () => {
+  const cats = await api("shop/categories");
+  ctiles.innerHTML = cats.map((c, i) => `<button onclick="pick('${c._id}')"><span>${E[i % E.length]}</span>${c.name}</button>`).join("");
+  if (!kw) { const [h, n] = await Promise.all([get({ sort: "sold", limit: 8 }), get({ sort: "new", limit: 8 })]); hot.innerHTML = grid(h.items); nw.innerHTML = grid(n.items); fillHero(h.items, n.items); } else { secs.hidden = true; document.querySelector(".hb").hidden = true; }
+  chips.innerHTML = [["", "Tất cả"], ...cats.map(c => [c._id, c.name])].map(c => `<button class="${c[0] ? "" : "on"}" data-c="${c[0]}">${c[1]}</button>`).join("");
+  chips.onclick = e => { if (e.target.dataset.c === undefined) return; st.category = e.target.dataset.c; st.page = 1; chips.querySelectorAll("button").forEach(b => b.classList.toggle("on", b == e.target)); load(true); };
+  srt.onchange = () => { st.sort = srt.value; st.page = 1; load(true); };
+  more.onclick = () => { st.page++; load(); }; load(true);
+})();
+
+</script></body></html>
